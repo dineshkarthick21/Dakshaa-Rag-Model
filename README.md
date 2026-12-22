@@ -10,6 +10,9 @@ A full-stack Retrieval Augmented Generation (RAG) application built for Dakshaa 
 - **Dark/Light Theme**: Theme toggle with smooth transitions and proper contrast
 - **Real-time Chat**: Interactive chat interface with typing indicators and timestamps
 - **Context-Aware**: Retrieves relevant documents before generating responses
+- **Strict RAG Security & Prompt Injection Defense**: Separates system/human roles, treats context and user queries strictly as passive data, refuses prompt-injection attempts, and prevents hallucinations on out-of-context queries
+- **Conversational Memory (Short-Term Window + Rolling Summary)**: Tracks multi-turn conversations per `session_id`, keeping the latest 6 messages verbatim and rolling older turns into a concise Gemini-generated summary
+- **Semantic + Exact-Match Response Cache**: Zero-dependency in-memory cache with TTL and size cap that serves exact matches instantly (zero API calls) and semantically similar queries (`cosine similarity >= 0.90` via NumPy) without invoking the LLM
 - **Clean Output**: Automatically removes markdown formatting for plain text responses
 - **Fast & Scalable**: FastAPI backend with async support
 - **Custom Branding**: Dakshaa logo and branded interface
@@ -135,16 +138,18 @@ Health check endpoint
 ```
 
 ### POST `/ask`
-Ask a question to the RAG system
+Ask a question to the RAG system (`session_id` is optional and defaults to `"default"`).
 ```json
 // Request
 {
-  "question": "What is Spring Boot?"
+  "question": "What workshops are offered in DaKshaa?",
+  "session_id": "default"
 }
 
 // Response
 {
-  "answer": "Spring Boot is a framework..."
+  "answer": "Based on the provided documents, the workshops offered in DaKshaa include AI, ML, Blockchain, IoT, Cybersecurity, and Full Stack Development.",
+  "cached": false
 }
 ```
 
@@ -162,9 +167,12 @@ The application supports both dark and light themes:
 ### Backend Configuration
 Edit `backend/main.py` to customize:
 - LLM model (currently using `gemini-2.5-flash`)
-- Vector search parameters (k=3 for retrieval)
-- CORS settings (configured for localhost:5173)
-- Temperature (set to 0 for consistent responses)
+- Vector search parameters (`k=3` for retrieval)
+- Strict RAG security rules & system prompt
+- Conversational memory window size (6 recent messages + rolling summary)
+- Response cache settings (`MAX_CACHE_SIZE = 200`, `CACHE_TTL_SECONDS = 3600`, cosine similarity threshold `0.90`)
+- CORS settings (configured for `localhost:5173`)
+- Temperature (set to `0` for consistent responses)
 - Markdown cleaning function for output formatting
 
 ### Knowledge Base
@@ -193,6 +201,7 @@ Edit `frontend/src/App.jsx` to customize:
 - langchain-text-splitters
 - langchain-core
 - faiss-cpu
+- numpy
 - python-dotenv
 - tiktoken
 - pydantic
