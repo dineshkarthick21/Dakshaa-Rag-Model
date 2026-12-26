@@ -53,6 +53,7 @@ Rag_Fullstack/
 │   ├── index.html            # HTML template
 │   ├── package.json          # Node dependencies
 │   └── vite.config.js        # Vite configuration
+├── LICENSE                   # MIT License
 └── README.md                 # You are here
 ```
 
@@ -239,7 +240,7 @@ Edit `frontend/src/App.jsx` to customize:
 
 ## 📄 License
 
-This project is open source and available under the MIT License.
+This project is open source and available under the [MIT License](LICENSE).
 
 ## 🤝 Contributing
 
